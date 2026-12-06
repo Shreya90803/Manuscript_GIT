@@ -16,7 +16,7 @@ Total
 pred_vertical <- expand.grid(                       #making a new data frame to predict on 
   perc_depth        = seq(2.5, 42.5, by = 5) / 45,  #midpoints of every bin at every 5m, divided by station depth
   max_depth = 45,                                   #setting max_depth as a fixed 45m depth
-  Month           = 1:5                             #months going from January to May
+  Month           = 2:5                             #months going from January to May
 ) |>
   mutate(
     actual_depth = perc_depth * max_depth,                              #converts back to metres
@@ -40,7 +40,7 @@ pred_vertical <- pred_vertical |>
   ) |>
   ungroup() |>                                                 #ungrouping 
   mutate(
-    Month_label = factor(Month, labels = c("January","February",
+    Month_label = factor(Month, labels = c("February",
                                               "March","April","May"))   #labeling months by thier names 
   )
 
@@ -61,8 +61,7 @@ dens_df <- depth_summary |>                                    #creating a dens_
             calanus_conc)                                      #saves calanus_conc
 
 combined <- full_join(prop_df, dens_df, by = c("Month", "depth_bin")) |>       #creating a combined df of the above two df
-  mutate(Month_label = factor(Month, labels = c("January","February",          #labelling month by their names 
-                                                 "March","April","May")))
+  mutate(Month_label = factor(Month, labels = c("February","March","April","May"))) #labelling month by their names
 
 
 scale_factor <- max(combined$calanus_conc, na.rm = TRUE) /     
@@ -127,7 +126,7 @@ Calanus I
 pred_vertical <- expand.grid(                       #making a new data frame to predict on 
   perc_depth        = seq(2.5, 42.5, by = 5) / 45,  #midpoints of every bin at every 5m, divided by station depth
   max_depth = 45,                                   #setting max_depth as a fixed 45m depth
-  Month           = 1:5                             #months going from January to May
+  Month           = 2:5                             #months going from January to May
 ) |>
   mutate(
     actual_depth = perc_depth * max_depth,                              #converts back to metres
@@ -151,7 +150,7 @@ pred_vertical <- pred_vertical |>
   ) |>
   ungroup() |>                                                 #ungrouping 
   mutate(
-    Month_label = factor(Month, labels = c("January","February",
+    Month_label = factor(Month, labels = c("February",
                                               "March","April","May"))   #labeling months by thier names 
   )
 
@@ -172,7 +171,7 @@ dens_df <- depth_summary |>                                    #creating a dens_
             calanus_conc)                                      #saves calanus_conc
 
 combined <- full_join(prop_df, dens_df, by = c("Month", "depth_bin")) |>       #creating a combined df of the above two df
-  mutate(Month_label = factor(Month, labels = c("January","February",          #labelling month by their names 
+  mutate(Month_label = factor(Month, labels = c("February",          #labelling month by their names 
                                                  "March","April","May")))
 
 
@@ -230,7 +229,7 @@ combined_plot_I=ggplot(combined_long, aes(x = depth_bin, y = value, fill = metri
 
 combined_plot_I
 
-ggsave("Combined_dens_prop_I.png", combined_plot, width = 9, height = 7, dpi = 300)        #saving the ggplot in high resolution
+ggsave("Combined_dens_prop_I.png", combined_plot_I, width = 9, height = 7, dpi = 300)        #saving the ggplot in high resolution
 ```
 
 Calanus II
@@ -238,7 +237,7 @@ Calanus II
 pred_vertical <- expand.grid(                       #making a new data frame to predict on 
   perc_depth        = seq(2.5, 42.5, by = 5) / 45,  #midpoints of every bin at every 5m, divided by station depth
   max_depth = 45,                                   #setting max_depth as a fixed 45m depth
-  Month           = 1:5                             #months going from January to May
+  Month           = 2:5                             #months going from January to May
 ) |>
   mutate(
     actual_depth = perc_depth * max_depth,                              #converts back to metres
@@ -262,7 +261,7 @@ pred_vertical <- pred_vertical |>
   ) |>
   ungroup() |>                                                 #ungrouping 
   mutate(
-    Month_label = factor(Month, labels = c("January","February",
+    Month_label = factor(Month, labels = c("February",
                                               "March","April","May"))   #labeling months by thier names 
   )
 
@@ -283,7 +282,7 @@ dens_df <- depth_summary |>                                    #creating a dens_
             calanus_conc)                                      #saves calanus_conc
 
 combined <- full_join(prop_df, dens_df, by = c("Month", "depth_bin")) |>       #creating a combined df of the above two df
-  mutate(Month_label = factor(Month, labels = c("January","February",          #labelling month by their names 
+  mutate(Month_label = factor(Month, labels = c("February",          #labelling month by their names 
                                                  "March","April","May")))
 
 
@@ -341,7 +340,7 @@ combined_plot_II=ggplot(combined_long, aes(x = depth_bin, y = value, fill = metr
 
 combined_plot_II
 
-ggsave("Combined_dens_prop_II.png", combined_plot, width = 9, height = 7, dpi = 300)        #saving the ggplot in high resolution
+ggsave("Combined_dens_prop_II.png", combined_plot_II, width = 9, height = 7, dpi = 300)        #saving the ggplot in high resolution
 ```
 
 Calanus III
@@ -349,7 +348,7 @@ Calanus III
 pred_vertical <- expand.grid(                       #making a new data frame to predict on 
   perc_depth        = seq(2.5, 42.5, by = 5) / 45,  #midpoints of every bin at every 5m, divided by station depth
   max_depth = 45,                                   #setting max_depth as a fixed 45m depth
-  Month           = 1:5                             #months going from January to May
+  Month           = 2:5                             #months going from January to May
 ) |>
   mutate(
     actual_depth = perc_depth * max_depth,                              #converts back to metres
@@ -373,7 +372,7 @@ pred_vertical <- pred_vertical |>
   ) |>
   ungroup() |>                                                 #ungrouping 
   mutate(
-    Month_label = factor(Month, labels = c("January","February",
+    Month_label = factor(Month, labels = c("February",
                                               "March","April","May"))   #labeling months by thier names 
   )
 
@@ -394,7 +393,7 @@ dens_df <- depth_summary |>                                    #creating a dens_
             calanus_conc)                                      #saves calanus_conc
 
 combined <- full_join(prop_df, dens_df, by = c("Month", "depth_bin")) |>       #creating a combined df of the above two df
-  mutate(Month_label = factor(Month, labels = c("January","February",          #labelling month by their names 
+  mutate(Month_label = factor(Month, labels = c("February",          #labelling month by their names 
                                                  "March","April","May")))
 
 
@@ -452,7 +451,7 @@ combined_plot_III=ggplot(combined_long, aes(x = depth_bin, y = value, fill = met
 
 combined_plot_III
 
-ggsave("Combined_dens_prop_III.png", combined_plot, width = 9, height = 7, dpi = 300)        #saving the ggplot in high resolution
+ggsave("Combined_dens_prop_III.png", combined_plot_III, width = 9, height = 7, dpi = 300)        #saving the ggplot in high resolution
 ```
 
 Calanus IV
@@ -460,7 +459,7 @@ Calanus IV
 pred_vertical <- expand.grid(                       #making a new data frame to predict on 
   perc_depth        = seq(2.5, 42.5, by = 5) / 45,  #midpoints of every bin at every 5m, divided by station depth
   max_depth = 45,                                   #setting max_depth as a fixed 45m depth
-  Month           = 1:5                             #months going from January to May
+  Month           = 2:5                             #months going from January to May
 ) |>
   mutate(
     actual_depth = perc_depth * max_depth,                              #converts back to metres
@@ -484,7 +483,7 @@ pred_vertical <- pred_vertical |>
   ) |>
   ungroup() |>                                                 #ungrouping 
   mutate(
-    Month_label = factor(Month, labels = c("January","February",
+    Month_label = factor(Month, labels = c("February",
                                               "March","April","May"))   #labeling months by thier names 
   )
 
@@ -505,7 +504,7 @@ dens_df <- depth_summary |>                                    #creating a dens_
             calanus_conc)                                      #saves calanus_conc
 
 combined <- full_join(prop_df, dens_df, by = c("Month", "depth_bin")) |>       #creating a combined df of the above two df
-  mutate(Month_label = factor(Month, labels = c("January","February",          #labelling month by their names 
+  mutate(Month_label = factor(Month, labels = c("February",          #labelling month by their names 
                                                  "March","April","May")))
 
 
@@ -563,7 +562,7 @@ combined_plot_IV=ggplot(combined_long, aes(x = depth_bin, y = value, fill = metr
 
 combined_plot_IV
 
-ggsave("Combined_dens_prop_IV.png", combined_plot, width = 9, height = 7, dpi = 300)        #saving the ggplot in high resolution
+ggsave("Combined_dens_prop_IV.png", combined_plot_IV, width = 9, height = 7, dpi = 300)        #saving the ggplot in high resolution
 ```
 
 Calanus V
@@ -571,7 +570,7 @@ Calanus V
 pred_vertical <- expand.grid(                       #making a new data frame to predict on 
   perc_depth        = seq(2.5, 42.5, by = 5) / 45,  #midpoints of every bin at every 5m, divided by station depth
   max_depth = 45,                                   #setting max_depth as a fixed 45m depth
-  Month           = 1:5                             #months going from January to May
+  Month           = 2:5                             #months going from January to May
 ) |>
   mutate(
     actual_depth = perc_depth * max_depth,                              #converts back to metres
@@ -595,7 +594,7 @@ pred_vertical <- pred_vertical |>
   ) |>
   ungroup() |>                                                 #ungrouping 
   mutate(
-    Month_label = factor(Month, labels = c("January","February",
+    Month_label = factor(Month, labels = c("February",
                                               "March","April","May"))   #labeling months by thier names 
   )
 
@@ -616,7 +615,7 @@ dens_df <- depth_summary |>                                    #creating a dens_
             calanus_conc)                                      #saves calanus_conc
 
 combined <- full_join(prop_df, dens_df, by = c("Month", "depth_bin")) |>       #creating a combined df of the above two df
-  mutate(Month_label = factor(Month, labels = c("January","February",          #labelling month by their names 
+  mutate(Month_label = factor(Month, labels = c("February",          #labelling month by their names 
                                                  "March","April","May")))
 
 
@@ -674,7 +673,7 @@ combined_plot_V=ggplot(combined_long, aes(x = depth_bin, y = value, fill = metri
 
 combined_plot_V
 
-ggsave("Combined_dens_prop_V.png", combined_plot, width = 9, height = 7, dpi = 300)        #saving the ggplot in high resolution
+ggsave("Combined_dens_prop_V.png", combined_plot_V, width = 9, height = 7, dpi = 300)        #saving the ggplot in high resolution
 ```
 
 Calanus Adult
@@ -682,7 +681,7 @@ Calanus Adult
 pred_vertical <- expand.grid(                       #making a new data frame to predict on 
   perc_depth        = seq(2.5, 42.5, by = 5) / 45,  #midpoints of every bin at every 5m, divided by station depth
   max_depth = 45,                                   #setting max_depth as a fixed 45m depth
-  Month           = 1:5                             #months going from January to May
+  Month           = 2:5                             #months going from January to May
 ) |>
   mutate(
     actual_depth = perc_depth * max_depth,                              #converts back to metres
@@ -706,7 +705,7 @@ pred_vertical <- pred_vertical |>
   ) |>
   ungroup() |>                                                 #ungrouping 
   mutate(
-    Month_label = factor(Month, labels = c("January","February",
+    Month_label = factor(Month, labels = c("February",
                                               "March","April","May"))   #labeling months by thier names 
   )
 
@@ -727,7 +726,7 @@ dens_df <- depth_summary |>                                    #creating a dens_
             calanus_conc)                                      #saves calanus_conc
 
 combined <- full_join(prop_df, dens_df, by = c("Month", "depth_bin")) |>       #creating a combined df of the above two df
-  mutate(Month_label = factor(Month, labels = c("January","February",          #labelling month by their names 
+  mutate(Month_label = factor(Month, labels = c("February",          #labelling month by their names 
                                                  "March","April","May")))
 
 
@@ -785,5 +784,5 @@ combined_plot_Adult=ggplot(combined_long, aes(x = depth_bin, y = value, fill = m
 
 combined_plot_Adult
 
-ggsave("Combined_dens_prop_Adult.png", combined_plot, width = 9, height = 7, dpi = 300)        #saving the ggplot in high resolution
+ggsave("Combined_dens_prop_Adult.png", combined_plot_Adult, width = 9, height = 7, dpi = 300)        #saving the ggplot in high resolution
 ```

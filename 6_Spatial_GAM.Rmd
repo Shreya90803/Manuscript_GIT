@@ -152,7 +152,7 @@ RW_Sightings_month <- RW_Sightings_month[
   ))}
 
 #calling the function for each month 
-p_jan <- make_suitability_map(1)  
+#p_jan <- make_suitability_map(1)  
 p_feb <- make_suitability_map(2)
 p_mar <- make_suitability_map(3)
 p_apr <- make_suitability_map(4)
@@ -160,29 +160,38 @@ p_may <- make_suitability_map(5)
 
 #getting the legend from one map
 legend_ED <- get_legend(
-  p_jan + theme(legend.position = "right")
+  p_feb + theme(legend.position = "right")
 )
 
 #turns the legend into a plot
 legend_plot_ED <- cowplot::ggdraw(legend_ED)
 
 #Remove the legend from all maps
-p_jan_noleg <- p_jan + theme(legend.position = "none")
+#p_jan_noleg <- p_jan + theme(legend.position = "none")
 p_feb_noleg <- p_feb + theme(legend.position = "none")
 p_mar_noleg <- p_mar + theme(legend.position = "none")
 p_apr_noleg <- p_apr + theme(legend.position = "none")
 p_may_noleg <- p_may + theme(legend.position = "none")
 
 #combine all maps with legend plot 
-combined_fig <-
-  (p_jan_noleg + p_feb_noleg + p_mar_noleg) /
-  (p_apr_noleg + p_may_noleg + legend_plot_ED)
+#combined_fig <-
+ # (p_feb_noleg + p_mar_noleg) /
+  #(p_apr_noleg + p_may_noleg + legend_plot_ED)
+
+#combine all maps with legend plot
+maps_grid <- (p_feb_noleg + p_mar_noleg) /
+             (p_apr_noleg + p_may_noleg)
+
+combined_fig <- maps_grid | legend_plot_ED
+
+# control the relative widths so the legend column stays narrow
+combined_fig <- combined_fig + plot_layout(widths = c(1, 0.18))
 
 combined_fig   #call on the figure to view 
 
 #save the whole plot on an A4 size png 
 ggsave(
-  filename = "combined_fig_ED.png",
+  filename = "combined_fig_calories.png",
   plot = combined_fig,
   width = 11.69,
   height = 8.27,
@@ -192,6 +201,140 @@ ggsave(
 )
 ```
 
+CV maps
+```{r}
+model_month_levels <- levels(Cal_gam$model$Month)
+depth_range <- range(depth_of_Calmax$max_depth, na.rm = TRUE)
+
+
+all_pred_cv <- df_ocean_sub |>                     #preparing prediction grid
+  rename(long = lon) |>                            #renaming lon as long
+  select(long, lat, depth_m) |>                    #selecting long, lat and depth
+  rename(max_depth = depth_m) |>                   #renaming depth_m as max_depth
+  tidyr::crossing(                                 #creating prediction locations for all 5 months 
+    Month = factor(model_month_levels,
+                   levels = model_month_levels))
+
+pred_all_cv <- predict(Cal_gam, newdata = all_pred_cv, type = "response", se.fit = TRUE) #predict with new cv df
+
+all_pred_cv$ED_max_KJ_m3 <- pred_all_cv$fit      #setting prediction fit to my df
+all_pred_cv$ED_max_KJ_m3_se <- pred_all_cv$se.fit   #saving se in my df
+
+all_pred_cv$cv <- 100 * all_pred_cv$ED_max_KJ_m3_se /abs(all_pred_cv$ED_max_KJ_m3) #calculating coefficient of variation
+
+#mask predictions outside the depth range 
+all_pred_cv <- all_pred_cv |> mutate(cv = ifelse(max_depth < depth_range[1] | max_depth > depth_range[2],
+                                     NA, cv))
+
+
+all_pred_cv_sf <- st_as_sf(all_pred_cv, coords = c("long", "lat"), crs = 4326, remove = FALSE) #making spatial sf points
+
+all_pred_cv_sf$in_hull <-lengths(st_intersects(all_pred_cv_sf, station_hull)) > 0  #identifyinf which points are in the convex hull
+
+all_pred_cv_sf$on_land <- lengths(st_intersects(all_pred_cv_sf, land)) > 0 #identifying which points are on land
+
+all_pred_cv <- all_pred_cv_sf |> st_drop_geometry() |>   #removing points outside hull or on land
+  mutate(
+    cv = ifelse(!in_hull | on_land, NA, cv))
+
+fill_limits_cv <- range(all_pred_cv$cv, na.rm = TRUE) #finding min and max of CV predictions
+
+make_cv_map <- function(selected_month) {    #creating a cv function
+
+  new_data_cv <- df_ocean_sub |>      #creating a new df for each month
+    rename(long = lon) |>             #renaming lon as long
+    mutate( 
+      Month = factor(selected_month,
+                     levels = model_month_levels),    #selecting only selected month
+      max_depth = depth_m    #renaming depth_m as max_depth
+    )
+
+pred_cv <- predict(Cal_gam, newdata = new_data_cv, type = "response", se.fit = TRUE) #predicting CV with new df
+
+  new_data_cv$ED_max_KJ_m3 <- pred_cv$fit      #setting model fit into df
+  new_data_cv$ED_max_KJ_m3_se <- pred_cv$se.fit   #setting se into df 
+
+  new_data_cv$cv <- 100 *new_data_cv$ED_max_KJ_m3_se /abs(new_data_cv$ED_max_KJ_m3) #calculating CV for each month
+
+  new_data_cv <- new_data_cv |>    #removing points outside depth range 
+    mutate(
+      cv = ifelse(
+        max_depth < depth_range[1] |
+          max_depth > depth_range[2],
+        NA, cv))
+
+
+  pred_cv_sf <- st_as_sf(new_data_cv, coords = c("long", "lat"), crs = 4326,  remove = FALSE ) #making prediction points as sf spatial objects 
+
+  pred_cv_sf$in_hull <- lengths(st_intersects(pred_cv_sf, station_hull)) > 0  #identifying points inside hull
+
+  pred_cv_sf$on_land <- lengths(st_intersects(pred_cv_sf, land)) > 0  #identifying points on land 
+
+  new_data_cv <- pred_cv_sf |>                 #removing points outside hull and land 
+    st_drop_geometry() |>
+    mutate(
+      cv = ifelse(!in_hull | on_land, NA, cv)
+    )
+
+  pred_points_cv <- new_data_cv |>        #making predictions spatial sf points
+    st_as_sf(
+      coords = c("long", "lat"),
+      crs = 4326,
+      remove = FALSE
+    )
+
+  ggplot() +  #starting a ggplot
+    geom_raster(data = new_data_cv, aes(x = long, y = lat, fill = cv), interpolate = TRUE, na.rm = TRUE) +  #creating base CV map
+    geom_sf(data = land, fill = "grey70", color = "black", inherit.aes = FALSE) +   #plotting land object
+    coord_sf(xlim = c(-70.65, -70.00), ylim = c(41.65, 42.10), expand = FALSE) +   #creating map extent
+    scale_x_continuous(breaks = c(-70.6, -70.4, -70.2, -70.0)) +    #setting x-axis scale 
+    scale_y_continuous(breaks = c(41.7, 41.9, 42.1)) +    #creating y-axis scale 
+    scale_fill_viridis_c(option = "magma", limits = fill_limits_cv, na.value = NA, name = "CV (%)") +  #creating fill scale for CV
+    annotation_scale(location = "bl") +   #setting distance scale bar on bottom left  
+    annotation_north_arrow(location = "bl", style = north_arrow_fancy_orienteering(),  
+      height = unit(0.9, "cm"), width = unit(0.9, "cm"), pad_x = unit(0.05, "cm"), pad_y = unit(0.7, "cm")) +  #making north arrow
+    labs(subtitle = month.name[selected_month], x = NULL, y = NULL) +
+    theme_minimal()+  #setting a theme
+    theme(plot.subtitle = element_text(size = 14, face = "bold", hjust = 0.5)  #making month labels bold, bigger and centred
+)}
+
+#Making CV maps for each month
+#cv_jan <- make_cv_map(1)  
+cv_feb <- make_cv_map(2)
+cv_mar <- make_cv_map(3)
+cv_apr <- make_cv_map(4)
+cv_may <- make_cv_map(5)
+
+#Extract legend from one plot
+legend_CV <- cowplot::get_legend(
+  cv_feb + theme(legend.position = "right")
+)
+
+#making legend into a plot
+legend_plot_CV <- cowplot::ggdraw(legend_CV)
+
+# Remove the legend from all maps
+#cv_jan_noleg <- cv_jan + theme(legend.position = "none")
+cv_feb_noleg <- cv_feb + theme(legend.position = "none")
+cv_mar_noleg <- cv_mar + theme(legend.position = "none")
+cv_apr_noleg <- cv_apr + theme(legend.position = "none")
+cv_may_noleg <- cv_may + theme(legend.position = "none")
+
+#Combine with a single legend in the sixth cell
+#combined_cv_fig <-
+#  (cv_feb_noleg + cv_mar_noleg) /
+ # (cv_apr_noleg + cv_may_noleg + legend_plot_CV)
+
+maps_grid_cv <- (cv_feb_noleg + cv_mar_noleg) /
+             (cv_apr_noleg + cv_may_noleg)
+
+combined_cv_fig <- maps_grid_cv | legend_plot_CV
+
+# control the relative widths so the legend column stays narrow
+combined_cv_fig <- combined_cv_fig + plot_layout(widths = c(1, 0.18))
+
+combined_cv_fig #Calling to view the map 
+```
 
 
 

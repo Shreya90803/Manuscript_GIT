@@ -98,6 +98,8 @@ df_vertical <- Ctd_Verticals_LJ |>
          !is.na(prop_cum_V),
          !is.na(prop_cum_Adult)) #filtering NA's from prop_cum
 
+df_vertical=subset(df_vertical,Month!=1)
+
 ###############################################################################################
 
 Ctd_Verticals_LJ <- Ctd_Verticals_LJ |> #piping Ctd_Verticals_LJ
@@ -115,6 +117,8 @@ Ctd_Verticals_LJ <- Ctd_Verticals_LJ |> #piping Ctd_Verticals_LJ
     }  #mutating the longitude assigned at 0m depth (or shallowest depth) to be the longitude for that whole station
   ) |>
   ungroup() #ungrouping after grouping
+
+Ctd_Verticals_LJ=subset(Ctd_Verticals_LJ,Month!=1)
 
 ###############################################################################################
 
@@ -177,4 +181,6 @@ Integrated_new <- Ctd_Verticals_LJ |>
     log_calanus_V = log(calanus_wc_V + 0.001),
     log_calanus_Adult = log(calanus_wc_Adult + 0.001)
   )
+
+Integrated_new=subset(Integrated_new, Month!=1)
 ```
